@@ -1,0 +1,1035 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Every Smooth Convex 3D Body Obeys P\'olya's (1954) Drum Conjecture Once Stretched Far Enough},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\dd}{\,d}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title[P\'olya's conjecture for stretched bodies and polytopes]{Every Smooth Convex 3D Body Obeys P\'olya's (1954) Drum Conjecture Once Stretched Far Enough}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35P20; Secondary 35P15, 58J50}
+\keywords{Pólya's conjecture, Dirichlet eigenvalues, two-term Weyl law, anisotropic scaling, convex bodies, polytopes, tetrahedra, Riesz means}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25652340}{December 26, 2026, 09:30 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RXXLM.BXTWW}{mathpreprints.org/RXXLM.BXTWW}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Pólya conjectured in 1954 that the number of Dirichlet eigenvalues of a domain up to any energy is at most the leading term of Weyl's law. We prove this, with strict inequality at all energies, for every smooth bounded convex body in three dimensions once it is stretched far enough, by a factor that depends on the body but not on the direction. In every dimension $d\ge3$, two directions sufficiently long relative to the shortest suffice for any fixed smooth bounded open set, even with holes. For ellipsoids in every dimension $d\ge2$ one axis sufficiently long relative to the shortest suffices. For convex polytopes in three dimensions with at most $M$ facets, however thin or sharp, the strict inequality holds for every eigenvalue beyond an index that depends only on $M$. In particular one index serves all tetrahedra. The proofs rest on two-term Weyl laws that are uniform in the shape: on compact families of smooth sets when the stretch ratio and the frequency times the smallest stretch both diverge, at arbitrary relative rates, and on convex polytopes with a bounded number of facets when frequency times inradius diverges. For the stretched classes we express the limiting optimal remainder through integrals over sections. Finally, the assertion that one sufficiently long direction suffices for every smooth convex body in dimension $d\ge2$ is equivalent to the sharp Dirichlet Riesz mean inequality of order one half on convex sets in dimension $d-1$, which remains open in general for $d\ge4$. The thresholds for stretch and index are not explicit.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/RXXLM.BXTWW}{mathpreprints.org/RXXLM.BXTWW} and \href{https://github.com/david44hello/paper_polya_stretched_convex_bodies/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-26, 09:30 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25652340}{doi:10.5281/zenodo.25652340} (latest \href{https://doi.org/10.5281/zenodo.25652339}{25652339}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polya_stretched_convex_bodies/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+In 1954 P\'olya conjectured that the tones of a drum are never too crowded. The number of Dirichlet eigenvalues of a bounded open set in $\R^d$ up to a given energy should be at most the leading term of Weyl's law. This is known for domains that tile space and for balls in every dimension (see \cite{FLPS}), for all bounded simply connected planar domains \cite{TW}, and for sufficiently stretched piecewise smooth Lipschitz planar domains, also with holes \cite{Bl}. For general convex bodies in three dimensions it is open. We prove it for those that are smooth and stretched far enough, at all energies. For tetrahedra, and more generally for convex polytopes in three dimensions with a bounded number of facets, we prove it for all eigenvalues beyond one common index, however thin or sharp they are.
+
+The idea is that a body with a long direction looks like a cylinder at most places. At bounded frequency, measured against the shortest direction, its eigenvalue count is therefore governed by an average over the sections across the long directions. For a single long direction in the three-dimensional convex case these are planar convex sets. Tang and Wang \cite{TW} have proved the inequality for them, and integration along the long direction leaves room to spare. At high frequency the room comes from the second term of Weyl's law, which is negative and proportional to the surface area. The main work is to control this second term uniformly in the shape, however fast the frequency grows compared with the stretch. Here the long direction helps again. In a cylinder almost no billiard path returns to its starting point with its starting direction, and such returns are what could spoil the second term. For polytopes we also show that the edges contribute little, uniformly when facets shrink or merge.
+
+Write $\lambda_j(U)$ for the Dirichlet Laplacian eigenvalues of a nonempty bounded open set $U$ in any positive dimension, ordered nondecreasingly and repeated with multiplicity. Put $t_+=\max(t,0)$. Let $d\ge2$ and take frequencies $k>0$ throughout. For a nonempty bounded open set $D\subset\R^d$, let $N_D(k)$ count the eigenvalues of its Dirichlet Laplacian at most $k^2$, including multiplicity. Put $c_j=\omega_j/(2\pi)^j$, where $\omega_j$ is the volume of the unit ball in $\R^j$. P\'olya's Dirichlet conjecture asks for $N_D(k)\le c_d |D|k^d$ for all $k>0$. Strict Dirichlet P\'olya is the same statement with $<$ in place of $\le$. Equivalently, $\lambda_j(D)>(j/(c_d|D|))^{2/d}$ for all $j\ge1$.
+
+We study $D=A\Omega$ for an invertible linear map with singular values $0<s_1\le\cdots\le s_d$. Throughout, a smooth set is a nonempty bounded open set with compact $C^\infty$ boundary, locally on one side of the boundary. It need not be connected. Smooth convergence means that the boundaries are normal graphs over the limit boundary with convergence in every derivative, with matching interior sides and no extra components. We allow nonempty compact families in this topology. In particular we can take all rotations and reflections of a single smooth set.
+
+\begin{itemize}
+\item In three dimensions we prove the strict inequality for smooth convex bodies under a sufficiently large stretch in an arbitrary direction. In higher dimensions a second long direction allows arbitrary smooth sets.
+\item We prove a uniform two-term asymptotic on stretching families and on all ellipsoids. It controls frequencies arbitrarily large compared with the stretch.
+\item For convex polytopes in three dimensions we obtain one index threshold for each bound on the number of facets.
+\item We identify the remaining obstruction for one long direction in higher dimensions as a sharp spectral inequality on sections.
+\end{itemize}
+
+\begin{theorem}\label{th:main}
+For each of the following classes there are $L<\infty$ and $\varepsilon>0$ such that at every $k>0$,
+\begin{equation}\label{eq:main}
+ N_{A\Omega}(k)\le c_d |A\Omega|k^d
+            -\varepsilon\,\frac{|A\Omega|k^d}{1+s_1 k}.
+\end{equation}
+\begin{enumerate}
+\item $d\ge3$, $\Omega$ in a compact family of smooth sets, and $s_{d-1}/s_1\ge L$.
+\item $d=3$, $\Omega$ in a compact family of smooth convex sets, and $s_d/s_1\ge L$.
+\item $d=2$, $\Omega$ in a compact family of smooth sets, and $s_d/s_1\ge L$.
+\item $d\ge2$, $\Omega$ the unit ball, and $s_d/s_1\ge L$.
+\end{enumerate}
+The constants may depend on the dimension and the indicated family. In the last case they depend only on the dimension.
+\end{theorem}
+
+The last assertion concerns ellipsoids with sufficiently large ratio of longest to shortest semiaxis. It puts no condition on the intermediate axes. We obtain no numerical thresholds. By scaling $A$ and $k$ inversely we shall often arrange $s_1=1$.
+
+\begin{theorem}\label{th:joint}
+For smooth $\Omega$ in a compact family, $D=A\Omega$, normalized by $s_1=1$, one has
+\begin{equation}\label{eq:joint}
+ N_D(k)=c_d |D| k^d-\tfrac14 c_{d-1}|\partial D|k^{d-1}
+                    +o(|D|k^{d-1})\qquad(k\to\infty,\ s_d\to\infty)
+\end{equation}
+uniformly, with no condition relating the two limits. The boundary measure is surface area.
+\end{theorem}
+\begin{theorem}\label{th:ellweyl}
+For ellipsoids with shortest semiaxis one, \eqref{eq:joint} holds uniformly as $k\to\infty$ alone.
+\end{theorem}
+
+The distinction between the two statements matters. In the stretching limit typical local models have at least one translation direction. Almost every ray then fails to return in phase space. Without stretching there is a separate issue of periodic rays. Peng and Wu \cite[Theorem~A]{PW} state a null-set result for all smooth bounded Euclidean domains, using the regular return theorem from their companion preprint. Our argument for ellipsoids checks the required property directly.
+
+\begin{theorem}\label{th:equiv}
+For fixed $d\ge2$ the following assertions are equivalent.
+\begin{enumerate}
+\item For every nonempty bounded open convex $U\subset\R^{d-1}$ and $k>0$,
+\begin{equation}\label{eq:riesz}
+ c_1\sum_j (k^2-\lambda_j(U))_+^{1/2}\le c_d |U|k^d .
+\end{equation}
+\item Every fixed smooth convex $\Omega\subset\R^d$ satisfies strict Dirichlet P\'olya at all energies on $A\Omega$ whenever $s_d/s_1$ is sufficiently large depending on $\Omega$.
+\item Inequality \eqref{eq:main} holds for $s_d/s_1\ge L$ with $L,\varepsilon$ uniform on any given compact family of smooth convex sets in $\R^d$.
+\end{enumerate}
+\end{theorem}
+
+We use convexity in the ordinary sense, allowing flat faces. In particular the implication from the non-strict bound \eqref{eq:riesz} to a strict inequality needs a separate argument when the supporting face of the closure has positive $(d-1)$-dimensional measure.
+
+We also obtain a uniform result for polytopes, allowing facets to
+shrink or merge and angles to degenerate. A polytope below means the
+open interior of a bounded full-dimensional convex polytope.
+Write $r(D)$ for the inradius.
+
+\begin{theorem}\label{th:poly}
+Fix $d\ge2$ and an integer $M\ge d+1$. For polytopes $D\subset\R^d$
+with at most $M$ facets,
+\begin{equation}\label{eq:polyweyl}
+ N_D(k)=c_d|D|k^d-\tfrac14 c_{d-1}|\partial D|k^{d-1}
+          +o(|\partial D|k^{d-1})
+ \qquad\text{as } k r(D)\to\infty
+\end{equation}
+uniformly. In dimension three there are $C<\infty$ and $\varepsilon>0$
+depending only on $M$ such that
+\begin{equation}\label{eq:polygap}
+ N_D(k)\le c_3 |D|k^3-\varepsilon\frac{|D|k^3}{1+k r(D)}
+ \qquad\text{if }\quad |D|k^3\ge C
+ \quad\text{or}\quad \operatorname{diam}(D)/r(D)\ge C .
+\end{equation}
+In particular strict Dirichlet P\'olya holds above a common eigenvalue
+index for all such three-dimensional polytopes, including all tetrahedra.
+\end{theorem}
+
+The issue in \eqref{eq:polyweyl} is uniformity in the shape.
+In \eqref{eq:polygap} the first alternative allows a bounded value of
+$k r(D)$ and the second allows every positive frequency. Neither
+constant is effective.
+
+\paragraph{Relation to earlier work.}
+Blanchi \cite{Bl} proves an anisotropic P\'olya inequality in the plane for piecewise $C^1$ Lipschitz domains, with an optimal directional constant in a different normalization. For each fixed connected domain in our planar class his Theorem~1 already implies \eqref{eq:main}, since the maximal transverse interval length is bounded by the diameter before stretching. Our planar assertion allows disconnected sets and is uniform on compact smooth families. We follow his separation of the frequency regimes and his use of transverse profiles and bracketing. His Theorem~2 gives a two-sided approximation for $k=o(t)$, where $t$ is the planar stretch, and an upper bound without this restriction. At high frequency he cuts the planar domain and uses boundary transport. We use local wave traces instead, which work in every dimension. For smooth domains our two-term formula at high frequency is two-sided for every relative rate. Frank and Larson \cite[Theorem~1.8]{FL} identify such partially semiclassical limits for collapsing convex sets. Their study of sharp Riesz inequalities on convex domains also explains why a change of order by one half occurs in dimension reduction. Their Theorem~5.2 gives the leading term for arbitrary convex sets when $k r(D)$ diverges, with a logarithm in the error bound. In \eqref{eq:polyweyl} we identify the second term uniformly for a bounded number of facets. We give both bounded-frequency brackets directly, including for nonconvex limit sets with regular sections almost everywhere. For thin Cartesian products see also He and Wang \cite{HW}. For the three-dimensional application we use the planar result of Tang and Wang \cite{TW}. Filonov, Levitin, Polterovich and Sher \cite{FLPS} prove the strict ball inequality in every dimension $d\ge2$.
+
+Our high-frequency argument uses Ivrii's local boundary estimates and propagation theory \cite{Iv}. See also Peng and Wu \cite{PW} for quantitative two-term estimates on smooth domains. We need estimates stable under stretching even when global boundary charts degenerate. We localize at a variable scale, control the exceptional patches in the original coordinates, and use finite propagation times on the remaining patches. We do not need a bound on the rate of approach to the joint limit.
+
+\section{Local spectral traces on varying domains}\label{sec:high-local}
+
+We prove the high-frequency estimates by localization in physical space.
+A long direction survives as a translation symmetry of almost every
+limiting local domain. This will exclude returns in phase space.
+Near exceptional fibers we use a shorter length scale and a local
+remainder bound.
+
+For a bounded smooth open set $D$ let $P_D=\sqrt{-\Delta_D}$ with
+Dirichlet boundary condition. For a real smooth cutoff $\psi$ define
+\begin{align}
+ \mathcal R_D(k,\psi)
+  &=\operatorname{Tr}\big(\psi\,\mathbf 1_{[0,k]}(P_D)\,\psi\big)
+     -c_d k^d\int_D\psi^2\,dx
+     +\tfrac14 c_{d-1}k^{d-1}\int_{\partial D}\psi^2\,dS .
+ \label{eq:local-discrepancy}
+\end{align}
+Both integrals refer to the actual domain at the frequency in question.
+We use the following local version of the billiard argument. We detail
+the uniformity because the diameters need not be bounded.
+
+\subsection{The short-time input}
+
+In an interior patch or a smooth boundary chart, with $\psi$ supported
+in a smaller patch, we use
+\begin{equation}\label{eq:patch-basic}
+ |\mathcal R_D(k,\psi)|\le
+ C k^{d-1}\int_D\psi^2\,dx+C_\psi k^{d-2},\qquad k\ge1 .
+\end{equation}
+Here the chart radii, metric ellipticity bounds and smooth seminorm
+bounds for the charts are fixed. Only the second constant also requires
+bounds for derivatives of the cutoff. We take cutoffs bounded by one.
+
+This is the integrated local estimate of Ivrii
+\cite[Theorem~7.3.11(i),(iii), (7.3.34), pp.~679--681]{Iv} with
+semiclassical parameter $k^{-1}$ and upper energy one.
+The lower endpoint is below the spectrum. To identify the leading
+error factor in (7.3.9), use the two multipliers in (7.3.7), both
+equal to $\psi$, with a fixed auxiliary partition in tangential
+momentum. One may take a partition with sum of squared moduli one,
+inserted between the two spatial cutoffs in the cyclic trace.
+The principal symbols include these spatial factors
+\cite[p.~664 and Theorem~7.2.17(ii),(vi)]{Iv}. The short time is
+fixed by the phase patches before insertion of the spatial cutoffs.
+The energy-surface density of the localized square, as in
+\cite[(4.4.24)--(4.4.29), (4.4.35)--(4.4.37) and Theorem~4.4.12]{Iv},
+is in Euclidean coordinates
+\[
+ (2\pi)^{-d}\int_D\int_{\R^d}\psi(x)^2\delta(1-|\xi|^2)\dd\xi\dd x
+ =\tfrac d2 c_d\int_D\psi^2\dd x .
+\]
+In particular the contribution to the error of a strip of thickness
+$\varepsilon$ in a fixed chart is
+$O(\varepsilon k^{d-1})+O_\varepsilon(k^{d-2})$,
+as explained in \cite[p.~681]{Iv}. This estimate is for the error
+\emph{after} including the boundary term. The interior subprincipal
+term is zero. The Dirichlet boundary coefficient is the negative
+reflected term in the flat half-space model. Integrating that term
+in the positive normal coordinate gives $-1/4$ times the tangential
+phase volume, as in \eqref{eq:local-discrepancy}.
+
+We recall the local hypotheses used here, in particular
+\cite[(7.1.37)--(7.1.38) and Theorem~7.3.10(ii)]{Iv}. In a flattened boundary
+chart, after conjugating the volume density, the principal form is
+positive elliptic with fixed bounds, the boundary operator is the
+Dirichlet trace and the frozen half-line problem is semibounded.
+In the elliptic zone the decaying normal mode has nonzero trace,
+giving the complementing estimate by scaling. At unit energy the
+interior momentum derivative does not vanish. Near glancing one uses
+the tangential momentum direction parallel to the tangential covector.
+Near normal incidence the two separated real normal roots allow
+opposite normal momentum directions in the integrated trace theorem.
+These are open conditions with uniform margins on a finite cover of
+the relevant compact phase charts. See also the verification for
+the short-time trace in \cite[proof of Proposition~12.1, pp.~28--29]{PW}.
+Only the scalar Dirichlet case is needed. The constants in
+\eqref{eq:patch-basic} use local chart bounds, with a common small
+time before the cutoff derivatives enter. Coarse estimates on any
+fixed window are uniform as well. Indeed the Dirichlet heat kernel
+is dominated by the free heat kernel, so for any bounded measurable $V$
+\begin{equation}\label{eq:local-heat}
+ \operatorname{Tr}\big(\mathbf1_V\mathbf1_{[0,s]}(P_D)\mathbf1_V\big)
+ \le C_d |V\cap D| s^d \qquad (s>0).
+\end{equation}
+
+\subsection{The local limits}
+
+\begin{lemma}\label{lem:stretch-local}
+Suppose $D_j$ are bounded smooth open sets which converge smoothly
+on every bounded window to either a bounded open ellipsoid or
+$G\times\R^p$, where $p\ge1$ and $G$ is a nonempty bounded smooth
+open set in $\R^{d-p}$, $1\le d-p<d$. Here smooth local convergence
+means smooth convergence of the boundary graphs with the same
+interior side and no additional walls on compact subsets.
+Let $\psi_j$ be real smooth cutoffs supported in a common compact
+window with all smooth seminorms bounded. If $k_j\to\infty$, then
+\[
+ \mathcal R_{D_j}(k_j,\psi_j)=o(k_j^{d-1}).
+\]
+\end{lemma}
+
+\begin{proof}
+We first verify two facts about the limiting billiards. Almost every
+initial interior unit covector has a regular trajectory with finitely
+many transverse reflections on each bounded time interval, and almost
+none return to their initial position \emph{and} covector at a nonzero
+time.
+
+For a bounded smooth table, regularity almost everywhere follows
+from \cite[Theorem~7.4.8, pp.~685--686]{Iv}. To recall the measure
+argument, tangent flights form a null set by parametrizing the
+tangent wall point, tangent direction and flight time. Regular
+collisions preserve the flux $|\omega\cdot n|\,dS\,d\omega$ by the
+straight-flight Jacobian and reflection, so a first tangency after
+any finite number of regular contacts is also exceptional.
+The integral of the number of regular impacts up to time $T$ is
+bounded by $T$ times the total incoming flux. Indeed the map to the
+incoming wall state and impact time has that flux Jacobian for each
+successive impact, and the images for different impact numbers are
+disjoint by backward uniqueness along the finite regular itinerary.
+Monotone convergence excludes accumulation almost everywhere.
+For a bounded smooth open subset of the line the assertion follows
+directly on its finitely many intervals. On a cylinder, apply this
+argument to $G$ with time rescaled by the length of the transverse
+velocity, and use polar coordinates and Fubini. Purely axial rays are
+regular. The axial velocity is constant, so a return requires that
+it vanish, a null condition.
+
+For a bounded ellipsoid the collision map is real analytic on the
+connected manifold of post-impact inward unit vectors. The next
+intersection is given by the second root of a quadratic. No positive
+iterate is the identity. To see this, fix the number of flights and
+let the initial direction at a wall point tend to a tangent. The
+absolute derivative along the ray of the defining quadratic agrees
+at the two ends of a flight and is preserved at a reflection. Hence
+all those flight lengths tend to zero by positive definiteness,
+and so do the velocity changes since the defining gradient is
+bounded below on the wall. Each displacement then has a positive
+component along the limiting tangent. Each iterate's fixed set is
+therefore null by real analyticity. Take a countable union and use
+flight-time coordinates to obtain the assertion in the interior.
+Compare \cite[Theorem~7.4.17 and Remark~7.4.18]{Iv}.
+
+\smallskip
+\noindent\emph{Separating the boundary.}
+Use smooth cutoffs whose squares sum to one to separate a strip of thickness
+$O(\varepsilon)$ and a region at distance at least $c\varepsilon$
+from the wall in the given window. Limiting charts suffice for all
+large $j$. The strip costs
+$O(\varepsilon k_j^{d-1})+O_\varepsilon(k_j^{d-2})$
+by \eqref{eq:patch-basic}. At fixed $\varepsilon$ it remains to compare
+an interior weighted trace to the free one. Write $k=k_j$, $h=1/k$,
+$D=D_j$ and $\psi$ for an interior cutoff. Choose $t_0>0$ smaller
+than the distance to the wall on a slightly enlarged support, uniformly
+for large $j$.
+
+\smallskip
+\noindent\emph{Good initial data at fixed time.}
+We use the two propagation times of \cite[(4.5.8)--(4.5.17), pp.~354--356]{Iv}.
+Fix $T>1+t_0$, then $\alpha>0$. On the limiting unit phase surface
+over the compact interior patch choose a compact set of regular initial
+data with complement of measure less than $\alpha$ and with no returns
+for $t_0/2\le |t|\le T+1$. The preceding full-measure assertions
+and inner regularity allow this choice. One can also discard the
+null set with an impact at either final time, by flight-time coordinates.
+Each retained trajectory has finitely many transverse hits and
+positive clearance from the wall off small neighborhoods of the hits.
+Thus tangential near misses elsewhere on a flight are controlled as
+well. On a finite cover of the compact set we have uniformly regular
+itineraries and positive separation from a phase return over the stated
+times. Near a hit the starting point is separated from the wall,
+and away from the hits the separation follows by continuity.
+By the implicit function theorem at the transverse contacts and
+smooth convergence on the window enlarged by $T+2$, the same
+properties hold on a fixed open neighborhood for all large $j$,
+up to time $T$. The unit-speed flow is homogeneous in the covector,
+so one may include a thin frequency annulus.
+
+Choose a smooth real $\theta(x,\xi)$ supported in this neighborhood
+and equal to $\pi/2$ on the compact set. Use two semiclassical Weyl
+operators $Q_i$ with symbols
+\[
+ q_1=\psi(x)\sin\theta(x,\xi),\qquad
+ q_0=\psi(x)\cos\theta(x,\xi).
+\]
+Localize their kernels on both sides within the enlarged interior
+patch by cutoffs equal to one near the spatial support. The operator
+$Q_0$ is multiplication by $\psi$ plus a compact-frequency term.
+The first-order term in the Weyl product of a real symbol with itself
+vanishes. Consequently
+\[
+ Q_1^*Q_1+Q_0^*Q_0=\psi^2+O_{L^2\to L^2}(h^2)
+\]
+with the remainder localized on both sides in the fixed patch.
+Its contribution through frequency $k$ is $O(k^{d-2})$ by
+\eqref{eq:local-heat}, also in free space.
+
+\smallskip
+\noindent\emph{Propagation with reflections.}
+For each $i$ form a positive symmetric measure $\mu_i$ by weighting
+the spectral measure of $P_D$ by $Q_i^*Q_i$ under the trace, and
+putting half the mass at each frequency sign. Write $\mu_i^0$ for
+the free analogue. Their Fourier transforms are localized cosine
+traces, understood in the distributional sense for $i=0$. Their masses on $[-s,s]$ are $O((1+s)^d)$ by
+\eqref{eq:local-heat} and boundedness of the operators.
+For $|t|\le t_0$ the actual and free traces coincide by finite
+propagation. For the good part $Q_1$ we also have
+\begin{equation}\label{eq:stretch-wave}
+ \int e^{it\tau/h}\chi(t)
+ \operatorname{Tr}\big(Q_1\cos(tP_D)Q_1^*\big)\,dt=O_N(h^N)
+\end{equation}
+for every $N$, uniformly near $\tau=1$ and $\tau=-1$, whenever
+$\chi$ is smooth and supported in $t_0/2\le|t|\le T$.
+The same holds in free space.
+
+We detail the local construction behind \eqref{eq:stretch-wave}. Compare
+the hyperbolic zone discussion after \cite[(3.2.40)--(3.2.41), p.~235]{Iv},
+the trace restriction \cite[(4.5.19), p.~356]{Iv} and
+\cite[Remark~4.5.1(i), p.~360]{Iv}. The interior hypothesis (4.5.28)
+there would exclude impacts. We use only transverse reflections and
+give the corresponding finite-time argument here.
+
+Partition the input operator $Q_1^*$ into the finite itinerary patches
+above, localizing further in time if necessary. At time zero, in
+interior coordinates write the initial kernel in right quantization,
+with phase $(x-y)\cdot\eta$ and amplitude depending on $(y,\eta)$,
+modulo smooth errors of arbitrary order. Here $\eta$ stays in a compact
+annulus away from zero. Apply the two free half-wave propagators to
+this input with equal weights. Their phases are
+$(x-y)\cdot\eta\pm t|\eta|$ and their initial velocities cancel. At a wall write the wave
+symbol in boundary normal coordinates as
+$\sigma^2-\xi_n^2-|\xi_{\rm tan}|^2_{x_n}$, where $\sigma$ is dual
+to time. At either sign of the temporal frequency, the derivative
+in $\sigma$ is bounded away from zero. On the retained impacts the
+two normal roots are real, distinct and uniformly separated.
+
+Subdivide the propagation into short pieces with intermediate
+interior time slices, including slices just before and after each
+reflection. For a reflection piece, start with a localized free wave.
+Prescribe its phase restricted to the wall as the boundary value of
+the reflected eikonal, choosing the other normal root. The wall is
+noncharacteristic for this eikonal Cauchy problem because the normal
+velocity does not vanish. The characteristic construction therefore
+gives a smooth phase in a short outgoing strip. Inserting
+$e^{i\Phi/h}\sum_{j=0}^M h^j a_j$ into the wave equation gives the
+eikonal equation and then the transport equations along these rays.
+In Euclidean coordinates the transport operator is
+$2\Phi_t\partial_t-2\nabla\Phi\cdot\nabla+\Box\Phi$,
+where $\Box=\partial_t^2-\Delta$. At each order take the outgoing
+boundary amplitude to be the negative of the incoming one. This
+matches the Dirichlet trace and preserves the temporal sign.
+The incoming and outgoing waves thus give the solution through the
+hit. On the interior of a flight the two signs propagate separately
+by the free wave equation. Indeed the opposite first-order factor of
+the wave operator is elliptic on each sign branch, so the Cauchy
+data there satisfy the corresponding half-wave equation to the
+order of the construction. Apply this factorization in an open
+interior time slab about the restart, at spatial momenta bounded
+away from zero, before restricting to the intermediate time slice.
+The new branch then matches both displacement and velocity to
+arbitrary order. A smooth time cutoff in an overlapping interior
+slab glues the two descriptions with an error of the same kind.
+
+Compose the local propagators at the intermediate slices, retaining
+the integration variables of the compositions. In this way no absence
+of caustics over the whole itinerary is needed. Each short piece can
+be taken with a slightly larger phase patch than the propagated
+support. Cutoffs may be set equal to one there, since on the supports
+of their derivatives the incident packet is negligible by integration
+by parts in its phase variables. Equivalently one can insert interior
+phase cutoffs equal to one on the transported support at each restart.
+All these constructions are on finitely many patches at fixed
+$T,\alpha,\varepsilon$. The root separation, smooth chart bounds and
+clearance off the impact neighborhoods are uniform. Thus the
+characteristic and transport equations have uniform bounds on smaller
+patches. Solving to sufficiently many orders gives defects of
+arbitrarily high order in $h$ in the wave equation, initial data and
+boundary values, in every fixed finite set of seminorms. The powers
+lost by differentiating the phases and by the finite integrations
+are fixed for any prescribed seminorm.
+
+To control the error in the exact wave, lift the residual Dirichlet
+trace in the local collars using a fixed smooth cutoff in the normal
+variable. This costs at most two extra derivatives in the wave
+equation. After lifting, Duhamel's formula and
+$\|\sin(tP_D)/P_D\|_{2\to2}\le |t|$ bound the remaining error for
+$\cos(tP_D)Q_1^*$ in $L^2$ of the two spatial variables by $O(h^N)$
+for any prescribed $N$, by choosing the construction order large
+enough. All defects are supported in a fixed enlarged window, so
+no global volume or spectral gap enters this bound. Taking the trace
+after composition with $Q_1$ costs at most its Hilbert--Schmidt norm
+$O(h^{-d/2})$.
+
+Finally, stationarity in the intermediate variables would match the
+successive positions and covectors, with specular reflection at each
+hit. For initial and final covectors $\eta,\xi$ of the ray,
+the spatial kernel covector in $(x,y)$ is $(\xi,-\eta)$. Restricting to
+the spatial diagonal and integrating would require both equal endpoints
+and $\xi=\eta$. This is excluded uniformly on the chosen compact
+patches. Nonstationary phase, for either temporal sign, proves
+\eqref{eq:stretch-wave}. The argument with no wall gives the free
+assertion.
+
+\smallskip
+\noindent\emph{Passing to the sharp count.}
+Take a nonnegative even Schwartz function $\rho$ of mass one,
+positive near zero, with Fourier support in $(-1,1)$, and put
+$\rho_b(s)=b\rho(bs)$. Use $b=T$ for $i=1$ and $b=t_0$ for $i=0$.
+In a small fixed relative neighborhood of each edge of $[-k,k]$,
+the convolutions $\rho_b*\mu_i$ and $\rho_b*\mu_i^0$ agree up to
+$O_N(k^{-N})$. The same applies to their integrals over $[-k,k]$.
+Indeed, for this last assertion the Fourier factor is
+$2\sin(kt)/t$ times the smooth time cutoff. The trace difference
+is zero for small times and \eqref{eq:stretch-wave} applies to
+the remaining two oscillatory terms. This avoids any integration
+of a high-frequency estimate down to zero frequency.
+
+For $s>0$ the free density is
+\[
+ \frac{s^{d-1}}{2(2\pi)^d}\int_{\mathbb S^{d-1}}
+       \|Q_i e^{isx\cdot\omega}\|_2^2\,d\omega .
+\]
+Near $s=k$ the squared norm is
+$\int |q_i(x,hs\omega)|^2\,dx+O(h)$ by application of the symbol
+to the plane wave. The principal integral in position and angle
+is bounded by $C M_i$, where $M_1=1$ and $M_0=\alpha$, by the
+choice of the compact set and continuity after shrinking the
+relative frequency neighborhood. The constant $C$ is independent
+of $T,\alpha$. The same leading bound applies after convolution
+at fixed $b$ by rapid decay. The lower bound on $\rho_b$ near zero
+and positivity of the measures now bound the mass of every
+interval of length $c/b$ near an edge by
+$C b^{-1} k^{d-1}(M_i+o(1))$, for both measures.
+Summing these bounds against the rapidly decreasing tails of the
+smoothed step gives the same bound for the difference between
+sharp and smoothed counts, including endpoint atoms. Outside the
+relative neighborhoods the polynomial mass bound makes the
+error rapidly decreasing.
+
+The interior discrepancy divided by $k^{d-1}$ therefore has
+limsup in absolute value at most $C(T^{-1}+\alpha/t_0)$.
+At fixed $\varepsilon$ choose $T$ large and then $\alpha$ small
+before taking $k\to\infty$. This proves the interior assertion.
+Finally let $\varepsilon$ decrease to zero in the strip estimate.
+\end{proof}
+
+\section{Summing the local estimates under stretching}\label{sec:high-sum}
+
+\begin{proof}[Proof of Theorems~\ref{th:joint} and~\ref{th:ellweyl}]
+By the sequential criterion, take $k_j\to\infty$ and write
+$D_j=A_j\Omega_j$, with shortest singular value $s_1=1$.
+For Theorem~\ref{th:joint} assume $s_d\to\infty$ and smooth
+convergence of the unstretched sets. For Theorem~\ref{th:ellweyl}
+take $\Omega_j$ to be the unit ball, with no condition on $s_d$.
+
+By singular value decomposition, discard an output rotation and
+pass to a subsequence along which each singular value has a limit
+in $[1,\infty]$ and the input rotations converge. Absorb those
+rotations and the $m\ge1$ bounded singular values into a smoothly
+convergent sequence $U_j\to U$. We have
+\[
+ D_j=B_j U_j,\qquad B_j=I_m\oplus L_j,\qquad p=d-m ,
+\]
+where the $p$ diagonal entries of $L_j$ tend to infinity.
+The case $p=0$ occurs only in the ellipsoid assertion and then
+$U$ is an ellipsoid. We take $\det L_j=1$ in that case.
+All unstretched $U_j$ lie in a fixed ball and $|D_j|$ is comparable
+to $\det L_j$.
+
+\subsection*{An integrable local scale}
+Choose smooth defining functions $f_j$ positive inside $U_j$
+and converging smoothly to a defining function $f$ of $U$.
+They may be obtained from signed distance on a common tubular
+neighborhood, flattened to positive and negative constants on
+the two sides off that collar. Thus $|\nabla f_j|$ is bounded
+below in a fixed boundary collar. On $\overline D_j$ put
+\[
+ F_j(X)=f_j(B_j^{-1}X),\qquad
+ g_j(X)=\big(F_j(X)+|\nabla F_j(X)|^2\big)^{1/2}.
+\]
+The scale $g_j$ is positive and bounded above uniformly.
+The second derivatives of the ambient $F_j$ are uniformly bounded.
+If $X,Y\in\overline D_j$ and $|Y-X|\le c g_j(X)$, Taylor's
+inequality gives
+\[
+ |F_j(Y)-F_j(X)|\le(c+C c^2)g_j(X)^2,\qquad
+ |\nabla F_j(Y)-\nabla F_j(X)|\le C c g_j(X).
+\]
+Consequently these scales are comparable, with ratio tending
+uniformly to one as $c\downarrow0$. No segment inside the domain
+is needed for this use of Taylor's inequality.
+Writing $g=g_j(X)$, the defining function
+$g^{-2}F_j(X+gz)$ has bounded derivatives of every fixed order
+on a small fixed ball about zero. Its value plus its squared
+gradient norm at zero is one. If the wall is near zero the
+gradient thus stays bounded away from zero on that ball.
+The resulting scaled charts have uniform smooth graph bounds
+and a uniform lower volume fraction for the part inside the domain.
+
+Suppress $j$ in the covering notation. Choose a maximal disjoint
+family of balls with centers $X_i\in\overline D_j$ and radii
+$c g_i$, $g_i=g_j(X_i)$, with $c$ fixed sufficiently small.
+For each $j$ the family is finite by compactness and positivity
+of the scale. Fourfold dilates cover and fivefold dilates have
+bounded overlap by scale comparability at intersecting dilates.
+Take a squared partition of unity $\sum_i\psi_i^2=1$ on
+$\overline D_j$ supported on the fivefold dilates.
+Indeed start with smooth bumps equal to one on the fourfold
+dilates, then divide by the square root of the sum of squares,
+regularizing the denominator smoothly away from the covered set.
+The rescaled cutoff seminorms are bounded uniformly.
+
+By \eqref{eq:patch-basic} at frequency $k_j g_i$ in the scaled chart,
+\begin{equation}\label{eq:rough-chart}
+ |\mathcal R_{D_j}(k_j,\psi_i)|\le C(k_j g_i)^{d-1}.
+\end{equation}
+If $k_j g_i$ is bounded, use \eqref{eq:local-heat} and the graph
+area bound directly. For small scales, disjointness, the volume
+fraction bound and change of variables give
+\begin{equation}\label{eq:small-scales}
+ \frac1{\det L_j}\sum_{g_i<\delta}g_i^{d-1}
+ \le C\int_{\{0<f_j<C'\delta^2\}}\frac{dx\,dy}{\sqrt{f_j(x,y)}}
+ \le C''\delta .
+\end{equation}
+Indeed, the integral of $1/g_j$ over the part inside $D_j$ of
+each disjoint ball dominates a constant times $g_i^{d-1}$.
+There $g_j\ge\sqrt{F_j}$, and on the indicated balls
+$F_j\le C'\delta^2$. The last inequality follows by coarea
+in the common collar of the unstretched sets.
+
+\subsection*{Critical values and local cylinders}
+Suppose $p>0$ and use coordinates $(x,y)\in\R^m\times\R^p$.
+The critical values $\mathcal Z$ of the projection
+$(x,y)\mapsto y$ on $\partial U$ form a compact null set by Sard's
+theorem. They are the images of the wall points with $\nabla_x f=0$.
+For fixed $\delta$ discard also the centers with $g_i\ge\delta$
+whose preimages $B_j^{-1}X_i$ have $y$-coordinate within $\tau$
+of $\mathcal Z$. For all sufficiently large $j$ their sum satisfies
+\begin{equation}\label{eq:critical-cost}
+ \frac1{\det L_j}\sum_{\text{discarded},\ g_i\ge\delta}g_i^{d-1}
+ \le C\delta^{-1}
+       |\{y:\operatorname{dist}(y,\mathcal Z)<2\tau\}|.
+\end{equation}
+In fact their disjoint balls have uniform interior volume fraction,
+the preimages have $y$-diameter tending uniformly to zero, and the
+$x$-sections of $U_j$ have bounded volume. For $p=0$ there is no
+such exclusion.
+
+For the remaining centers the discrepancy is $o(k_j^{d-1})$
+uniformly at fixed $\delta,\tau$. Otherwise take a violating
+sequence of centers $X^{(j)}$. Pass to a subsequence with
+$B_j^{-1}X^{(j)}\to(x_0,y_0)$ in $\overline U$.
+When $p>0$, translation by these centers gives, on every fixed
+window, smooth convergence
+\[
+ F_j(X^{(j)}+(u,v))\longrightarrow f(x_0+u,y_0).
+\]
+The value $y_0$ is regular, so every limiting zero is a regular
+wall, and the limiting domain is
+$(U_{y_0}-x_0)\times\R^p$, where
+$U_y=\{x:(x,y)\in U\}$. This section is nonempty even if the
+limiting center lies on the wall, since there is an inward
+displacement in $x$. If $p=0$ the translated limit is a bounded
+ellipsoid. In both cases the translated cutoffs have uniformly
+bounded support and smooth seminorms at fixed $\delta$.
+Lemma~\ref{lem:stretch-local} contradicts the violation.
+
+The number of retained centers is $O_\delta(\det L_j)$.
+Sum \eqref{eq:local-discrepancy} using the squared partition,
+including its restriction to the boundary. After division by
+$|D_j| k_j^{d-1}$, the retained terms tend to zero. For the
+remaining terms use \eqref{eq:rough-chart}--\eqref{eq:critical-cost},
+first letting $\tau\downarrow0$ at fixed $\delta$ and then
+$\delta\downarrow0$. This proves both assertions.
+\end{proof}
+
+
+\section{The count at bounded frequency}\label{sec:bracket}
+
+Use orthogonal changes of variables and the singular value decomposition. For any sequence of sets in a fixed compact smooth family and maps with $s_1=1$ and $s_d\to\infty$, we may pass to a subsequence with $m$ singular values converging to finite limits and the remaining $p=d-m\ge1$ singular values tending to infinity. Absorbing the right orthogonal factors into the original family, the images have the form
+\[
+ (I_m\oplus L_j) V_j,\qquad V_j=(B_j\oplus I_p)\Omega_j\longrightarrow
+ V=(B\oplus I_p)\Omega .
+\]
+Here $B_j\to B$ are positive diagonal $m$-dimensional matrices with first entry one and ordered entries. All diagonal entries of $L_j$ diverge. We have passed to smooth convergence of the rotated sets $\Omega_j$ to $\Omega$. For $y\in\R^p$ write $V_y=\{x\in\R^m:(x,y)\in V\}$.
+
+We use the inner Dirichlet and outer mixed brackets of
+\cite[Sections~2--3]{Bl} and \cite[Section~7]{FL}. For this prescribed
+splitting we give the details at regular fibers, allowing nonconvex
+sets and arbitrary relative rates in the long coordinates.
+
+\begin{lemma}\label{lem:bounded}
+If $k_j\to k\in(0,\infty)$ then
+\begin{equation}\label{eq:bracket}
+ \lim_{j\to\infty}\frac{N_{(I_m\oplus L_j)V_j}(k_j)}{\det L_j}
+ = c_p \int_{\R^p} \sum_\ell \big(k^2-\lambda_\ell(V_y)\big)_+^{p/2}\dd y .
+\end{equation}
+The sum on empty sections is zero. Values on critical sections can be ignored.
+\end{lemma}
+\begin{proof}
+Partition a fixed box strictly containing all the projections onto the long coordinates into cubes $Q$ of side $h$. For each cube use the outer and inner transverse sets
+\begin{align*}
+ U_{Q,h}&=\{x:\dist(\{x\}\times\overline Q,\overline V)<h\},\\
+ W_{Q,h}&=\{x:\dist(\{x\}\times\overline Q,\R^d\setminus V)>h\}.
+\end{align*}
+For fixed $h$ and large $j$, the section of $V_j$ at every $y\in Q$ contains $W_{Q,h}$ and is contained in $U_{Q,h}$. This follows from smooth convergence, which gives both outer containment and eventual inclusion of compact subsets of $V$.
+
+For the upper bound use the Dirichlet problem on $U_{Q,h}$ and the Neumann problem on $L_jQ$ in the product. Indeed, restriction of zero-extended smooth compactly supported tests to the long boxes defines an isometry for the mass and gradient integrals summed over the pieces. For each piece the transverse functions have zero Dirichlet data on the larger transverse set. Passing to the form closure gives the upper count by min--max. For the lower bound use all Dirichlet conditions on the disjoint inner product domains $W_{Q,h}\times L_j Q^\circ$. Neither argument requires regularity of the auxiliary transverse sets.
+
+On each fixed transverse set take the sum over its eigenvalues and count the longitudinal modes. The frequencies in the long box are $\pi n_i/(h L_{j,ii})$, with the $n_i$ nonnegative for Neumann and positive for Dirichlet. Dividing by $\det L_j$, either count at squared energy tending to $u$ converges to $c_p|Q|u_+^{p/2}$ by Riemann sums on the orthant. For $u=0$ use comparison with every positive radius. A common enclosing transverse ball bounds the number of contributing indices uniformly. Thus the two bounds are integrals of step functions with the right-hand expression of \eqref{eq:bracket} evaluated on the corresponding transverse sets.
+
+Take a sequence of meshes tending to zero. Outside the union of cube boundaries and the critical values of the projection of $\partial V$ to $\R^p$, each $V_y$ is smooth or empty and its closure is the section of $\overline V$. The exceptional set is null by Sard's theorem. The closure statement follows by transversality at every boundary point in that plane. For fixed such $y$, all compact subsets of $V_y$ eventually lie inside $W_{Q(y),h}$, while $U_{Q(y),h}$ contains $V_y$ and eventually lies inside any prescribed neighborhood of its closure, by sequential compactness. If $V_y$ is empty the outer sets are eventually empty.
+
+For nonempty sections the inner eigenvalues converge by compactly supported approximation and min--max. For the outer ones, take the first finitely many orthonormal eigenfunctions extended by zero in a common bounding ball. Their energies are bounded by inclusion. Subsequential limits are strong in $L^2$ and weak in $H^1$, supported in $\overline{V_y}$, and thus in $H^1_0(V_y)$ by smoothness. Applying lower semicontinuity to linear combinations gives the reverse spectral bound by min--max. Hence both step functions converge almost everywhere to the desired integrand. They have a common bound and bounded support, proving \eqref{eq:bracket}.
+\end{proof}
+
+\section{An exact limiting remainder}\label{sec:profile}
+
+Blanchi \cite[Section~6, (20)]{Bl} takes the infimum of a directional
+profile for the sharp planar coefficient. Here the normalization
+includes every $k>0$, and the infimum also ranges over the number
+of long directions and all finite stretches in the others.
+
+Take a compact family $\mathcal C$ as in Theorem~\ref{th:joint}, enlarged by all orthogonal images. Fix an integer $1\le p_0\le d-1$. For integers $p_0\le p<d$ take all sets $V=(B\oplus I_p)\Omega$ with $\Omega\in\mathcal C$ and $B$ as above, allowing arbitrarily large finite entries. Define
+\[
+ \mathcal D_p(V,k)=(1+k)\left(c_d-\frac{c_p}{|V|k^d}
+     \int_{\R^p}\sum_\ell(k^2-\lambda_\ell(V_y))_+^{p/2}\dd y\right).
+\]
+\begin{proposition}\label{prop:profile}
+With the singular values still normalized by $s_1=1$, we have
+\begin{equation}\label{eq:profile}
+ \lim_{L\to\infty}\ 
+ \inf_{\substack{\Omega\in\mathcal C,\ A:\ s_1=1\\s_{d-p_0+1}\ge L,\ k>0}}
+ (1+k)\left(c_d-\frac{N_{A\Omega}(k)}{|A\Omega|k^d}\right)
+ =\inf_{\substack{p,V\ \mathrm{as\ above}\\k>0}}\mathcal D_p(V,k).
+\end{equation}
+The infimum on the right uses the choices just described. Its value is strictly positive if every individual profile at finite positive frequency is strictly positive.
+\end{proposition}
+\begin{proof}
+Every profile on the right is obtained as a limit on the left by taking $L_j=j I_p$ at fixed $V,k$ in Lemma~\ref{lem:bounded}. For the reverse bound, consider any sequence with $s_{d-p_0+1}\to\infty$. Pass to the decomposition of Section~\ref{sec:bracket}, so $p\ge p_0$, and to a limit for $k_j$ in $[0,\infty]$. If the limit is positive and finite, the limiting deficit is $\mathcal D_p(V,k)$ by the lemma. At zero it is $c_d$ since all sets are contained in a slab of bounded width along the shortest direction, so the first eigenfrequency is bounded away from zero. This value occurs also in the limit of each fixed profile at zero.
+
+At infinity, Theorem~\ref{th:joint} and the surface change of variables give the limiting deficit
+\begin{equation}\label{eq:edge}
+ \frac{c_{d-1}}{4|\Omega|}\int_{\partial\Omega}
+          |(B^{-1}\oplus 0)\mathbf n(x)|\dd S(x)
+\end{equation}
+with $\mathbf n$ the exterior unit normal. It is uniformly positive, since the integrand dominates $|n_1|$ and the integral of $x_1 n_1$ is $|\Omega|$ by the divergence theorem. The original family lies in a fixed ball.
+
+For the same $V$, \eqref{eq:edge} is the limit of $\mathcal D_p(V,k)$ as $k\to\infty$. Indeed for any such sequence of frequencies $k_j$, apply Lemma~\ref{lem:bounded} separately at each fixed $k_j$ to choose a scalar long stretch at least $j$ making the normalized deficit differ from $\mathcal D_p(V,k_j)$ by less than $1/j$. Now apply Theorem~\ref{th:joint} to this diagonal sequence. Thus in every case the limit is at least the right infimum.
+
+This subsequence argument excludes a left limit of $-\infty$ by taking a sequence of deficits tending to $-\infty$ with stretch tending to infinity. Applying it to a minimizing sequence gives equality and proves the strictness assertion, since in that case all three types of subsequential limit are positive.
+\end{proof}
+
+
+\section{Strict profile inequalities}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+We check the strict profile criterion of Proposition~\ref{prop:profile}. The distinction between one and several long directions follows the dimensional comparison in \cite[Section~5, in particular (5.3)]{FL}. For $p\ge2$ take a nonempty regular section $U=V_y$, and put $f(t)=(k^2-t)_+^{p/2}$. This is convex. For each normalized Dirichlet eigenfunction, extended by zero, the eigenvalue is the expectation of $|\xi|^2$ under the probability measure $|\widehat u(\xi)|^2\dd\xi$, with the unitary Fourier convention. Jensen's inequality and Bessel's inequality applied to plane waves yield
+\begin{equation}\label{eq:section}
+ c_p\sum_\ell f(\lambda_\ell(U))
+ <\frac{c_p|U|}{(2\pi)^m}\int_{\R^m}f(|\xi|^2)\dd\xi
+ =c_d |U|k^d .
+\end{equation}
+For strictness sum only over the finite set of eigenvalues below $k^2$. Equality would put almost every plane wave of frequency in the open $k$-ball in the span of this finite set. Distinct plane waves on a nonempty open set are linearly independent by restriction to a short segment in a generic direction. The last equality integrates the $p$-dimensional sections of the frequency ball. Integration in $y$ proves strictness of the profile. This applies to part 1 with $p_0=2$.
+
+For $p=1$ it suffices that $N_U(r)\le c_m|U|r^m$ for every $r>0$ on almost every nonempty section. Integrate against $r/\sqrt{k^2-r^2}$ on $(0,k)$. Each eigenvalue then contributes $(k^2-\lambda_\ell)^{1/2}_+$ and the interval below the first eigenfrequency gives strictness. This proves \eqref{eq:section} also in this case. In part 2 the plane sections are convex and the estimate follows from Tang and Wang \cite[Theorem~1.2]{TW}. In part 3 the sections are unions of intervals, for which the count follows from the elementary interval spectrum and addition. Thus $p_0=1$ works in both cases.
+
+For part 4 the remaining case $p=1$ has sections $\sqrt{1-y^2}\,K$ for $|y|<1$, where $K$ is an $m$-dimensional ellipsoid. We do not need a spectral inequality for $K$. Instead set
+\[
+ F(t)=\int_{-1}^{1}\left(k^2-\frac{t}{1-y^2}\right)_+^{1/2}\dd y ,
+ \qquad x=(1-t/k^2)_+\quad(t\ge0).
+\]
+On substituting $y=\sqrt{x}\,u$ we obtain
+\[
+ F(t)= k x\int_{-1}^{1}
+                 \left(\frac{1-u^2}{1-xu^2}\right)^{1/2}\dd u .
+\]
+Expanding $(1-xu^2)^{-1/2}$ gives a sum of nonnegative multiples of $x^{j+1}$, $j\ge0$, with monotone convergence also at $x=1$. Thus $F$ is convex in $t$. Apply the plane-wave argument of \eqref{eq:section} to $F$ and the eigenfunctions of $K$. We obtain
+\[
+ c_1\sum_\ell F(\lambda_\ell(K))
+ <\frac{c_1|K|}{(2\pi)^m}\int_{\R^m}F(|\xi|^2)\dd\xi
+ = c_d k^d |K|\int_{-1}^1(1-y^2)^{m/2}\dd y .
+\]
+The last integral times $|K|$ is $|V|$, so this profile too is strictly positive. In all cases Proposition~\ref{prop:profile} gives a positive lower bound once the required ratio is large. Removing the normalization $s_1=1$ proves \eqref{eq:main}.
+\end{proof}
+
+\subsection{A criterion for one long direction}
+
+The last averaging argument also works for other section profiles. We record the result for a fixed splitting, allowing translations of the transverse sets.
+\begin{proposition}\label{prop:abel}
+Let $V\subset\R^{d-1}\times\R$ be smooth. Suppose almost every nonempty section $V_y$ is a translate of $r(y)K$ for a fixed nonempty bounded open $K\subset\R^{d-1}$ and measurable $0<r(y)\le1$ on the projection of $V$. Suppose the distribution of $r(y)^2$ for Lebesgue measure on the projection has a density $w$ on $(0,1)$ with no endpoint atoms, and
+\[
+ s\longmapsto \sqrt{(1-s)/s}\,w(s)
+\]
+has a nonincreasing representative. Then \eqref{eq:main} holds for $\Omega=V$, $A=I_{d-1}\oplus L$ for all sufficiently large $L$, with some $\varepsilon>0$.
+\end{proposition}
+\begin{proof}
+Write $g(s)=\sqrt{(1-s)/s}\,w(s)$. For $H(z)=\int_0^1(1-z/s)_+^{1/2}w(s)\dd s$ the negative derivative on $(0,1)$ is
+\[
+ -H'(z)=\frac12\int_z^1\frac{w(s)}{\sqrt{s}\sqrt{s-z}}\dd s
+        =\frac12\int_0^1\frac{g(z+(1-z)t)}{\sqrt{t(1-t)}}\dd t .
+\]
+The first identity follows almost everywhere by integrating in $z$ and using Tonelli, which also gives local absolute continuity. The last integral is nonincreasing in $z$. Thus $H$ is convex, including at zero by continuity and past one by its nonincreasing behavior and zero extension. Since $H(0)>0$, the weight $F(t)=k H(t/k^2)$ is positive on a neighborhood of zero. The plane-wave comparison is therefore strict and gives a positive profile for this fixed splitting. The sequential proof of Proposition~\ref{prop:profile} with only this splitting gives the result.
+\end{proof}
+
+\begin{remark}
+For example, the criterion on the profile holds for $r(y)=(1-|y|^\beta)^\gamma$ on $(-1,1)$ when $1\le\beta\le2$ and $\gamma\ge1/3$. Put $\theta=1/(2\gamma)$ and $b=1-1/\beta$. Then $w(s)=(2\theta/\beta)s^{\theta-1}(1-s^\theta)^{-b}$. The logarithmic derivative of $g$ is
+\[
+ \frac{\theta-3/2}{s}-\frac{1}{2(1-s)}
+               +b\frac{\theta s^{\theta-1}}{1-s^\theta}\le0 .
+\]
+Indeed the last ratio is at most $1/(1-s)$ for $\theta\ge1$ by integration. For $\theta<1$, the logarithmic derivative of $(1-s^\theta)/(1-s)=\theta\int_0^1(s+(1-s)t)^{\theta-1}\dd t$ is at least $-(1-\theta)/s$, giving the stated sign since $b\le1/2$. This calculation checks the profile condition only. The all-frequency conclusion still requires the smoothness hypothesis.
+\end{remark}
+
+\section{The half-order equivalence}\label{sec:half}
+
+\begin{proof}[Proof of Theorem~\ref{th:equiv}]
+Suppose \eqref{eq:riesz} holds. By Proposition~\ref{prop:profile} and \eqref{eq:section} it remains to check strictness of each profile with $p=1$. Apply \eqref{eq:riesz} to the nonempty sections $V_y$ of the bounded smooth convex body $V$ at a fixed $k>0$. We must rule out equality for almost every such $y$.
+
+At equality for a nonempty open convex set $U$ there is at least one eigenvalue below $E=k^2$, and no eigenvalue equal to $E$. Otherwise increasing $E$ by $t>0$ would increase the left side of \eqref{eq:riesz} by at least $c_1\sqrt t$ while the right side changes by $O(t)$. Differentiation at this point of contact gives
+\begin{equation}\label{eq:contact}
+ \sum_{\lambda_j(U)<E}(E-\lambda_j(U))^{-1/2}
+   =\frac{d}{E}\sum_{\lambda_j(U)<E}(E-\lambda_j(U))^{1/2}.
+\end{equation}
+
+Let $b$ denote the top height and $F=\{x:(x,b)\in\overline V\}$. As $y\uparrow b$, the closures of $V_y$ converge in Hausdorff distance to $F$. Indeed compactness gives one inclusion in the limit, and interpolation between $F$ and a fixed interior point gives the other. If $F$ has zero $(d-1)$-dimensional measure, it lies in an affine hyperplane in the transverse space. The section widths in a normal direction tend to zero. The first eigenvalues thus tend to infinity, which already gives strictness on a positive interval of heights.
+
+Otherwise $F^\circ$ is a nonempty open convex set in the transverse space. Volumes and individual Dirichlet eigenvalues tend to those of $F^\circ$ by squeezing the convex sections between dilates about an interior point, using convergence of support functions. The sums have a common finite cutoff. If there were equality on almost every section, it would follow at $F^\circ$ along a sequence $y\uparrow b$. In particular the number of eigenvalues below $E$ is the same for $F^\circ$ and all sufficiently high sections, since $E$ is not an eigenvalue of $F^\circ$.
+
+At every point of $F\times\{b\}$ the outward unit normal is the upward coordinate vector by smoothness and the supporting plane. A common small downward translation of this whole compact face therefore lies inside $V$, by the defining function and the uniform sign of its vertical derivative. Hence $F$ is compactly contained in each sufficiently high $V_y$. Every active eigenvalue weakly decreases under this enlargement and the first strictly decreases, for instance by inclusion of a slightly enlarged homothetic copy of $F^\circ$. Thus the left side of \eqref{eq:contact} decreases strictly while the right side increases strictly. Equality cannot also hold on these sections. This proves strictness of the integrated bound and hence assertion 3. Clearly 3 implies 2.
+
+For the converse we adapt the product comparison of \cite[Lemma~5.3 and Proposition~5.1]{FL} to a smooth convex body. Suppose \eqref{eq:riesz} fails at some $U,k$. Translate so that $0\in U$. Choose $0<\eta<1$ so small that
+\[
+ (1-\eta)c_1\sum_j(k^2-\lambda_j((1-\eta)U))_+^{1/2}
+       > c_d |U| k^d .
+\]
+This is possible by dilation and continuity. Write $P=U\times(-1,1)$. There is a smooth convex $\Omega$ with $(1-\eta)P\subset\Omega\subset P$. To see this, take a convex polytope strictly between the two closures, by finite approximation of the support function from inside. If its interior is given by $\max_i l_i(x)<0$ with affine $l_i$, replace the maximum by $t^{-1}\log\sum_i\exp(t l_i(x))+\delta |x|^2$ for large $t$ and small positive $\delta$. The function is strictly convex with negative minimum and regular zero level. Its negative set meets both inclusions.
+
+Apply the last displayed inequality to the transverse sections of $\Omega$ at $|y|<1-\eta$ using domain monotonicity. Their integrated contribution alone exceeds $c_d|P|k^d$. Lemma~\ref{lem:bounded} now shows that stretching in the last direction violates P\'olya at $k$ for all sufficiently large stretches. This contradicts assertion 2.
+\end{proof}
+
+
+\section{Smooth stability near a ball}\label{sec:stable}
+
+Here we combine the limiting arguments with the strict P\'olya inequality for parallel ball sections \cite[Theorem~1.1]{BS}. The latter result is used only in this section. It says that an open set of finite positive volume satisfies the strict Dirichlet inequality if its sections perpendicular to one fixed axis are empty or open balls at almost every height.
+
+\begin{corollary}\label{cor:stable}
+For every $d\ge3$ there exist a smooth neighborhood of the unit ball, $L<\infty$ and $\eta,\varepsilon>0$ such that \eqref{eq:main} holds for every $\Omega$ in that neighborhood and every invertible $A$ for which
+\[
+ \frac{s_d}{s_1}\ge L \qquad\text{or}\qquad \frac{s_{d-1}}{s_2}\le 1+\eta .
+\]
+In particular in three dimensions all linear images of every sufficiently small smooth perturbation of a ball satisfy \eqref{eq:main}.
+\end{corollary}
+\begin{proof}
+If false, by taking a decreasing countable local base we could choose $\Omega_j$ converging smoothly to the ball, $s_1=1$, and either $s_d\ge j$ or $s_{d-1}/s_2\le 1+1/j$, with normalized deficits below $1/j$ at some $k_j>0$. Pass to subsequences so the singular values and frequencies have extended limits and the orthogonal factors converge. The zero frequency limit is impossible by the common slab bound.
+
+If the largest singular value diverges, the high-frequency limit is strictly positive by Theorem~\ref{th:joint} and \eqref{eq:edge}. Any finite positive limiting frequency gives a strictly positive profile by Lemma~\ref{lem:bounded} and the ellipsoid case of Theorem~\ref{th:main}, since the limiting section family before the diverging stretches comes from an ellipsoid.
+
+If all singular values stay bounded, the images converge smoothly to an ellipsoid with all intermediate semiaxes equal. At diverging frequencies Lemma~\ref{lem:stretch-local} for a limiting ellipsoid applies on finitely many fixed charts. The normalized deficit again tends to a positive number.
+
+Finally consider a finite positive limiting frequency. In an eigenbasis for the defining quadratic form of the limiting ellipsoid choose a unit vector in the span of the two extreme eigenvectors with quadratic value equal to the common middle eigenvalue. Together with the middle eigenvectors this gives a hyperplane on which the form is scalar. Completing the square on its translates gives ball sections. This is the construction and strict bound of \cite[Corollary~1.2]{BS}. The closed count is upper semicontinuous under this convergence, including when the limiting frequency is an eigenfrequency. Indeed smooth convergence encloses the images in dilates of the limiting ellipsoid by factors tending to one, and the limiting spectrum is discrete. Volume converges as well. This last case also contradicts the choice of the sequence.
+\end{proof}
+
+The neighborhood and constants in this corollary are qualitative. For $d\ge4$ we have no all-energy assertion for an arbitrary ellipsoid of intermediate aspect ratio and widely separated middle axes. Theorem~\ref{th:equiv} leaves the half-order inequality open in general dimension.
+
+\section{Polytopes with a bounded number of facets}\label{sec:poly}
+
+\begin{proof}[Proof of Theorem~\ref{th:poly}]
+Up to translation write $D=A\Omega$ with $B_1\subset\Omega\subset B_R$
+for a dimensional $R$, using balls centered at zero. Indeed send a
+maximum-volume simplex in $\overline D$ to a fixed regular simplex
+of inradius one. All barycentric coordinates on the transformed body
+have absolute value at most one, by replacing one vertex at a time.
+Normalize $s_1=1$ as before. Now $1\le r(D)\le R$ by the ball inclusion
+and the shortest width bound, and $\operatorname{diam}(D)$ is comparable
+to $s_d$. Also $|\partial D|/|D|$ is bounded above and below by positive
+dimensional constants. Use the divergence theorem with the position
+vector for the upper bound, since $x\cdot\nu\ge1$ on the facets.
+For the lower bound use the field $x_1 e_1$ along the shortest axis
+and $|x_1|\le R$ in corresponding output coordinates. Thus it suffices
+for \eqref{eq:polyweyl} to prove \eqref{eq:joint} at $k\to\infty$ alone
+in this normalization.
+
+\smallskip
+\noindent\emph{A flat patch estimate.}
+Use the definition \eqref{eq:local-discrepancy} also on polytopes.
+If the patch with a fixed margin is free or agrees with a half-space,
+\eqref{eq:patch-basic} holds directly. Here are details that avoid
+any boundary regularity requirement elsewhere. The localized symmetric
+cosine traces agree at small times with those of the model by finite
+propagation for the Dirichlet wave, which follows from the local wave
+energy inequality on backward cones (the zero trace gives no wall
+flux, or use the Lipschitz cone cutoff in the weak energy identity).
+The model spectral density at positive frequency $s$ is bounded by
+$C s^{d-1}\int_D\psi^2$ by the free formula and odd reflection.
+Using a fixed small Fourier support for the smoothing as in
+Lemma~\ref{lem:stretch-local}, the smoothed counts agree and positivity
+bounds the sharp count difference by $C k^{d-1}\int_D\psi^2$.
+Indeed the mass in a fixed small interval about any frequency $s$ is
+bounded by $C(1+|s|)^{d-1}\int_D\psi^2$ for both measures by the
+convolved density, and the smoothing tails are summable.
+
+In the half-space $x_d>0$ the reflected part of the sharp model count is
+\[
+ -\frac{\omega_{d-1}k^{d-1}}{(2\pi)^d}
+  \int_{-k}^k(1-u^2/k^2)^{(d-1)/2}
+       \int_0^\infty W(t)\cos(2tu)\dd t\dd u ,
+ \qquad W(t)=\int_{\R^{d-1}}\psi(x',t)^2\dd x' .
+\]
+The cosine integral is $O_\psi((1+u^2)^{-1})$ by two integrations by
+parts. Removing the weight and extending to the line costs
+$O_\psi(k^{-1})$ inside the prefactor, using
+$1-(1-v^2)^{(d-1)/2}\le C_d v^2$ for $|v|\le1$.
+Fourier inversion of the even extension gives $\pi W(0)/2$ for the
+remaining integral over the line. This gives precisely the surface
+term of \eqref{eq:local-discrepancy} and proves the patch bound.
+
+\smallskip
+\noindent\emph{Uniform treatment of the edges.}
+As in Section~\ref{sec:high-sum} write a sequence as
+$D_j=B_j U_j$, $B_j=I_m\oplus L_j$, absorbing the rotations and
+bounded stretches into $U_j$. Here $0\le p=d-m<d$.
+All $U_j$ contain the unit ball and are contained in a fixed larger
+ball. After passage to a subsequence their closures converge in
+Hausdorff distance to the closure of a polytope $U$. Indeed pass to
+limits of the bounded lists of unit facet normals and offsets, all
+offsets bounded below by one. Closed intersections then converge
+by testing slightly contracted points. In particular the boundaries
+converge as well.
+
+Let $S_j$ be the union of the closed faces of codimension at least two
+of $\overline U_j$. There are at most $2^M$ faces. By compactness,
+after fixing their number and taking a subsequence, the individual
+faces in this list converge to compact convex sets in $\partial U$,
+each of dimension at most $d-2$ by convergence of enclosing affine
+planes. Denote the union of their limits by $S$. Keep even the pieces
+lying inside a single limiting facet. Uniformly, the ambient volume
+within distance $t\le1$ of $S_j$ is $O(t^2)$, by the same plane bound.
+
+In original coordinates a ball about $x\in\overline U_j$ of radius
+$c\min(1,\dist(x,S_j))$ sees at most one facet for sufficiently small
+fixed $c$. Indeed radial projection between $\partial U_j$ and the
+unit sphere is uniformly bi-Lipschitz. Its inverse has radial factor
+equal to the reciprocal of the convex gauge of $\overline U_j$ on
+the sphere, which is bounded away from zero and Lipschitz by the
+ball inclusions. Two nearby wall points can thus be joined along
+the boundary by a path of length at most a constant times their
+distance. Between different facet interiors it must meet $S_j$.
+This also proves that away from $S$ the limiting walls are locally
+flat with smooth convergence there, since on a smaller ball a single
+plane separates the two sides and the sets converge.
+
+Set
+\[
+ g_j(X)=\max\big(k_j^{-1},\min(1,\dist(B_j^{-1}X,S_j))\big).
+\]
+This is $1$-Lipschitz. Use the disjoint balls and squared partition of
+Section~\ref{sec:high-sum} with this scale and a sufficiently small
+radius factor. Where $g_i>k_j^{-1}$ the enlarged patches after scaling
+are free or flat with a fixed margin, giving \eqref{eq:rough-chart}.
+At the floor $g_i=k_j^{-1}$ the discrepancy is $O(1)$ by
+\eqref{eq:local-heat} and the bound on the area of at most $M$ planar
+pieces in a wavelength ball. For $k_j^{-1}\le t<1/4$, the
+\emph{full} disjoint balls with $t\le g_i<2t$ have preimages within
+distance $3t$ of $S_j$. Their number is $O((\det L_j)t^{2-d})$.
+Summing dyadically gives
+\[
+ \sum_{g_i<\delta}g_i^{d-1}\le C(\det L_j)\delta,\qquad 0<\delta<1/4 .
+\]
+This argument requires no interior volume fraction at corners.
+
+\smallskip
+\noindent\emph{Limits away from edges.}
+For $p>0$ project onto the $p$ long coordinates and exclude the
+boundary of the projected closed body. For each facet of $U$ and each
+individual piece of $S$, also exclude its projection if that projection
+has dimension less than $p$. The excluded set is compact and null. Discard the
+centers at scale at least $\delta$ within projected preimage distance
+$\tau$ of this set. Their cost satisfies \eqref{eq:critical-cost}
+using the full disjoint balls, since the preimages are bounded and
+their projected diameters tend uniformly to zero.
+
+Pass to any sequence of retained centers with preimages converging
+to $(x_0,y_0)$. For $p>0$ the limiting transverse section $U_{y_0}$
+is a nonempty open polytope. Indeed $y_0$ is interior to the
+projection, so the fiber meets the interior by convexity. Each
+limiting piece of $S$ in this fiber has dimension at most $m-2$,
+by the projection rank on its affine span. When $m=1$ these
+intersections are empty. The translated local limit is
+$(U_{y_0}-x_0)\times\R^p$. Interior compact sets and compact sets
+outside the closure have the asserted eventual membership by
+convergence in the original coordinates. Boundary convergence is
+smooth off the indicated pieces times $\R^p$. In fact there the
+original wall is locally a single convergent plane with nonzero
+transverse normal component, and translation and stretching give
+convergence to the corresponding vertical plane. For $p=0$ use $U$
+up to translation and the exceptional set $S$ directly. In both
+cases the support of the translated cutoff and a fixed margin
+avoid the exceptional set by the scale choice.
+
+The proof of Lemma~\ref{lem:stretch-local} now applies to these
+cutoffs. To detail the changes, almost every interior trajectory
+misses the exceptional pieces at all finite impacts. A first flight
+hitting a piece is null by its codimension, parametrizing by the hit
+point, direction and flight time. Apply preservation of flux to
+subsequent flights as in that lemma, with the same integrable bound
+on collision counts in the bounded transverse table. For a bounded
+polytope, unfold any nonempty finite list of facet reflections.
+A phase return of length $\ell>0$ gives an affine isometry
+$x\mapsto Qx+a$ with $Q\omega=\omega$ and
+$x+\ell\omega=Qx+a$. For $Q\ne I$ the fixed directions form a null
+set, and for $Q=I$ the nonzero translation must point along the
+flight. There are countably many lists. This argument concerns
+bounded tables of dimension at least two. For cylinders the
+constant axial velocity already excludes almost every return.
+
+For each fixed time window retain a compact set of regular initial
+data as before. Each chosen itinerary stays away from the exceptional
+pieces, including at the impacts, so only smooth convergence near
+the regular flights and hits is needed. At a flat wall the reflected
+solution is given locally by odd reflection. All spatial cutoffs
+of the wave construction can be supported away from the edges.
+The residual wave estimate uses only the nonnegative self-adjoint
+Dirichlet operator and hence remains valid with corners elsewhere.
+The strip on the initial patch uses the flat estimate just proved.
+This yields $o(k_j^{d-1})$ uniformly per retained patch by the
+same contradiction argument. There are $O_\delta(\det L_j)$ such
+patches, by the volume of the full preimages. Summing and removing
+first $\tau$ and then $\delta$ proves \eqref{eq:polyweyl}.
+
+\smallskip
+\noindent\emph{The three-dimensional bound.}
+Continue with $s_1=1$. A failure of \eqref{eq:polygap} would give
+a sequence with $\max(|D_j|k_j^3,\operatorname{diam}(D_j)/r(D_j))$
+tending to infinity and
+\[
+ (1+k_j r(D_j))\left(c_3-\frac{N_{D_j}(k_j)}{|D_j|k_j^3}\right)
+ <1/j .
+\]
+Pass to a limiting frequency in $[0,\infty]$. At zero use the common
+slab bound. At infinity use \eqref{eq:polyweyl} and the surface
+lower bound above. In the remaining case $s_d\to\infty$ necessarily.
+Apply the proof of Lemma~\ref{lem:bounded} to $V_j=U_j$, $V=U$. Its brackets require
+only eventual inclusion of interior compact sets and outer containment
+in arbitrarily small neighborhoods. Over the interior of the
+projection the closure of each section equals the section of the
+closure by interpolation with an interior point of that fiber.
+The transverse sections are Lipschitz polytopes, sufficient to
+identify the Dirichlet space of the outer limit. The projection
+boundary is null. This proves the same limit. With two long axes
+\eqref{eq:section} is strict by convexity of the spectral test,
+and with one it is strict by the planar convex bound and integration
+as in Section~6. The resulting positive limiting unweighted deficit
+is again a contradiction.
+
+Finally take $k=(j/(c_3|D|))^{1/3}$. For every $j\ge c_3 C$ the
+bound \eqref{eq:polygap} gives $N_D(k)<j$, hence $\lambda_j(D)>k^2$.
+This proves the uniform index assertion.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{BS} D. Goel, \emph{P\'olya's (1954) Drum Conjecture Holds for Every Solid Stacked from Round Disks, Including Every 3D Ellipsoid}, \href{https://doi.org/10.5281/zenodo.25649531}{Zenodo, version 1} (2026).
+\bibitem{Bl} L. Blanchi, \emph{A sharp P\'olya inequality for stretched planar domains}, \href{https://hexagonmath.org/2612.04863v1}{Hexagon 2612.04863v1} (2026).
+\bibitem{FLPS} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, \emph{P\'olya's conjecture for Euclidean balls}, Invent. Math. \textbf{234} (2023), 129--169.
+\bibitem{FL} R. L. Frank and S. Larson, \emph{Semiclassical inequalities for Dirichlet and Neumann Laplacians on convex domains}, \href{https://doi.org/10.1002/cpa.70019}{Comm. Pure Appl. Math. \textbf{79} (2026), 762--822}. Numbering follows \href{https://arxiv.org/abs/2410.04769v2}{arXiv:2410.04769v2}.
+\bibitem{HW} X. He and Z. Wang, \emph{P\'olya's conjecture for thin products}, \href{https://doi.org/10.1093/imrn/rnag182}{Int. Math. Res. Not. IMRN (2026), no.~16, rnag182}.
+\bibitem{Iv} V. Ivrii, \emph{Microlocal Analysis, Sharp Spectral Asymptotics and Applications}, \href{https://www.math.toronto.edu/ivrii/Victor_Ivrii_Microlocal_Analysis,_Sharp_Spectral_Asymptotics_and_Applications.pdf}{online edition}, 9 July 2023. Page references use the printed pagination.
+\bibitem{PW} Q. Peng and P. Wu, \emph{Quantitative two-term Weyl laws on smooth bounded Euclidean domains}, \href{https://hexagonmath.org/2612.04269v1}{Hexagon 2612.04269v1} (2026).
+\bibitem{TW} Q. Tang and Z. Wang, \emph{Strict Dirichlet P\'olya inequality for simply connected planar domains}, \href{https://arxiv.org/abs/2610.13139v1}{arXiv:2610.13139v1} (2026).
+\end{thebibliography}
+
+\end{document}

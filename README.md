@@ -1,3 +1,5 @@
+Folded into Pólya's (1954) Drum Conjecture Holds for Every Solid Stacked from Round Disks, Including Every 3D Ellipsoid, https://doi.org/10.5281/zenodo.25649530
+
 # Every Smooth Convex 3D Body Obeys Pólya's (1954) Drum Conjecture Once Stretched Far Enough
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
